@@ -462,7 +462,7 @@ This launch file accept the same parameters as the default one:
 > [!IMPORTANT]
 > The low-level driver operates in **Hold-to-Run** mode by default. The arm will only execute motion commands while the **Enabling Device** (the 3-position enabling switch) is held in the intermediate (enabled) position. Releasing or fully pressing the enabling device will stop the arm immediately.
 
-**Note:** For the moment, the low-level driver doesn't support the features mentioned in section [Services & Fault Handling](#4-services--fault-handling).
+The low-level driver publishes the arm state, operating mode and enabling device state once per second on `/kortex3_hardware/feedback` (`kortex3_hardware/msg/BaseFeedback`).
 
 ### 2.2 Controllers & Commands
 
@@ -513,8 +513,11 @@ ros2 control switch_controllers \
 
 #### 2.2.3 Cartesian Motion Controller
 
-> **Use‑case:** smooth end‑effector motion via RViz handle or programmatic targets. Only available with the [High-level Driver](#212-real-hardware).
+> **Use‑case:** smooth end‑effector motion via RViz handle or programmatic targets.
 > **Type:** `cartesian_motion_controller/CartesianMotionController`
+
+> [!NOTE]
+> This feature is not supported by the [Low-level Driver](#213-low-level-driver).
 
 1. **Activate** it (see above).
 
@@ -671,6 +674,9 @@ ros2 launch link6_moveit_config move_group.launch.py use_sim_time:=true use_rviz
 
 ### 4.2 Switching Modes
 
+> [!NOTE]
+> This feature is not supported by the [Low-level Driver](#213-low-level-driver).
+
 Call the `SetOperatingMode` service to change modes at runtime:
 
 ```bash
@@ -688,6 +694,9 @@ ros2 service call /kortex3_hardware/set_operating_mode \
 **NOTE** Both unspecified and hand_guiding modes cannot be set using ROS since the first mode is just a placeholder and the second one requires pressing the arm's button during operation for safety reasons. Moreover, sometimes it is required to go through monitored stop mode before switching to other modes.
 
 ### 4.3 Fault Handling
+
+> [!NOTE]
+> The instructions below do not apply to the [Low-level Driver](#213-low-level-driver), which uses different services. See [Fault handling with the low-level driver](doc/low_level_driver_fault_handling.md) instead. The arm states are described in [Link6 arm lifecycle](doc/arm_lifecycle.md).
 
 If the arm enters a fault state (e.g. emergency stop, self-collision), you will see:
 
@@ -712,6 +721,9 @@ message: "Faults cleared and arm recovered to OPERATIONAL."
 Note: In most cases, errors require the user to hand guide the robot out of the recovery state. Therefore, please make sure to follow the terminal instructions where the launch file was started.
 
 ### 4.4 Interaction with the Webapp Programs via ROS2
+
+> [!NOTE]
+> This feature is not supported by the [Low-level Driver](#213-low-level-driver).
 
 Additional services are available to interact with the programs that were previously created and saved on the robot controller via the web application. This covers listing, running, stopping programms as well as reading the status of the program runner.
 
@@ -869,6 +881,9 @@ ros2 control switch_controllers \
 
 #### 4.5 Protection Zones Information
 
+> [!NOTE]
+> This feature is not supported by the [Low-level Driver](#213-low-level-driver).
+
 The hardware interface provides a service to list protection zones that have been created in the web application.
 
 **Important Note:**
@@ -918,6 +933,9 @@ ros2 run rviz2 rviz2 \
 
 ### 5.2 Interactive Marker Control
 
+> [!NOTE]
+> This feature is not supported by the [Low-level Driver](#213-low-level-driver).
+
 When launching rviz, the interactive marker handle is off by default. To control the robot by dragging a marker in RViz, you must activate the motion\_control\_handle and cartesian\_motion\_controller and deactivate any other motion controller (like joint_trajectory_controller):
 
 ```bash
@@ -966,8 +984,7 @@ This package contains the scripts to bringup the robot in real life and in simul
 
 ## Future Developments
 
-- Fault handling and high-level services for the low-level driver
-- Force-torque sensor broadcaster for the low-level driver
+- High-level services for the low-level driver
 - Add End Effector Impedance Control
 - Automated calibration of the Torque/Force sensor
 - Add tool management
@@ -975,7 +992,7 @@ This package contains the scripts to bringup the robot in real life and in simul
 ## Limitations
 
 - The default driver sends commands over a low frequency MQTT connection. For faster, precise motions, use the low-level driver.
-- For now, the low-level driver does not support fault handling and the ROS services.
+- For now, the low-level driver does not support the other high-level ROS services, such as operating mode selection and program control.
 
 ## Authors
 
