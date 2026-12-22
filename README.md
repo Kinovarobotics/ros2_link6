@@ -72,6 +72,7 @@ This package is under active development. Users are encouraged to report any bug
     - [link6\_description](#link6_description)
     - [link6\_control](#link6_control)
     - [link6\_bringup](#link6_bringup)
+    - [link6\_isaac\_sim](#link6_isaac_sim)
   - [Future Developments](#future-developments)
   - [Limitations](#limitations)
   - [Authors](#authors)
@@ -173,6 +174,7 @@ This section installs ROS 2 Jazzy, Gazebo and every dependency directly on your 
         ├── link6_bringup/
         ├── link6_control/
         ├── link6_description/
+        ├── link6_isaac_sim/
         ├── ros2_link6.jazzy.repos
         ├── LICENSE
         └── README.md
@@ -410,6 +412,16 @@ The accepted arguments are:
 * `gripper` : Gripper to use. Possible values are either `robotiq_2f_85` or `robotiq_2f_140`. Default value is an empty string, which will display the arm without a gripper.
 
 * `calibration_file` : Full path to the calibration file extracted on [1.3 Setting up the robot](#13-setting-up-the-robot). If no calibration file is specified, the system will use the default calibration from `link6_description/config/default_calibration.yaml`.
+
+**Isaac Sim**
+
+The Link6 can also be simulated in NVIDIA Isaac Sim, with the same controllers. This is optional: Isaac Sim is not needed to build or use the other packages. Once it is [set up](link6_isaac_sim/README.md#1-setup), run:
+
+```bash
+ros2 launch link6_isaac_sim link6_isaac_sim.launch.py gripper:=robotiq_2f_85
+```
+
+See the [link6_isaac_sim instructions](link6_isaac_sim/README.md) for the setup, the arguments and the usage.
 
 #### 2.1.2 Real Hardware
 
@@ -971,6 +983,10 @@ This package contains the ROS2 Control configurations that are used by the korte
 ### link6\_bringup
 
 This package contains the scripts to bringup the robot in real life and in simulation.
+
+### link6\_isaac\_sim
+
+This package simulates the Link6 robot in NVIDIA Isaac Sim. See its [README](link6_isaac_sim/README.md).
 
 ## Future Developments
 

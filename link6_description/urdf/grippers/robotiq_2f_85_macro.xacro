@@ -29,7 +29,7 @@
         isaac_joint_states="${isaac_joint_states}"
         use_fake_hardware="${use_fake_hardware}"
         mock_sensor_commands="${mock_sensor_commands}"
-        include_ros2_control="${sim_gazebo}"
+        include_ros2_control="${sim_gazebo or sim_isaac}"
         com_port="${com_port}">
         <origin xyz="0 0 0" rpy="0 0 0" />
     </xacro:robotiq_gripper>

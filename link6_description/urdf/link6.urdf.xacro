@@ -17,6 +17,11 @@
     <xacro:arg name="gripper_max_velocity" default="100.0" />
     <xacro:arg name="gripper_max_force" default="100.0" />
     <xacro:arg name="sim_gazebo" default="false" />
+    <!-- Isaac Sim: topics connecting ros2_control to the simulation (see link6_isaac_sim) -->
+    <xacro:arg name="sim_isaac" default="false" />
+    <xacro:arg name="isaac_joint_commands" default="/isaac_joint_commands" />
+    <xacro:arg name="isaac_gripper_commands" default="/isaac_gripper_commands" />
+    <xacro:arg name="isaac_joint_states" default="/isaac_joint_states" />
     <xacro:arg name="prefix" default="" />
     <xacro:arg name="use_fake_hardware" default="false" />
     <xacro:arg name="mock_sensor_commands" default="false" />
@@ -53,6 +58,9 @@
         use_fake_hardware="$(arg use_fake_hardware)"
         mock_sensor_commands="$(arg mock_sensor_commands)"
         sim_gazebo="$(arg sim_gazebo)"
+        sim_isaac="$(arg sim_isaac)"
+        isaac_joint_commands="$(arg isaac_joint_commands)"
+        isaac_joint_states="$(arg isaac_joint_states)"
         low_level_mode="$(arg low_level_mode)"
         safety_mode="$(arg safety_mode)"
         initial_positions_file="$(arg initial_positions_file)"
@@ -81,6 +89,9 @@
             prefix="$(arg prefix)"
             parent="$(arg prefix)end_effector_link"
             sim_gazebo="$(arg sim_gazebo)"
+            sim_isaac="$(arg sim_isaac)"
+            isaac_joint_commands="$(arg isaac_gripper_commands)"
+            isaac_joint_states="$(arg isaac_joint_states)"
             use_fake_hardware="$(arg use_fake_hardware)"
             mock_sensor_commands="$(arg mock_sensor_commands)"
             use_internal_bus_gripper_comm="$(arg use_internal_bus_gripper_comm)">

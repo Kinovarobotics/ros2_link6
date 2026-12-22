@@ -20,6 +20,9 @@
     use_fake_hardware:=false
     mock_sensor_commands:=false
     sim_gazebo:=false
+    sim_isaac:=false
+    isaac_joint_commands:=/isaac_joint_commands
+    isaac_joint_states:=/isaac_joint_states
     low_level_mode:=false
     safety_mode:=reduced
     initial_positions:=${dict(joint_1=0.0,joint_2=0.0,joint_3=0.0,joint_4=0.0,joint_5=0.0,joint_6=0.0)}">
@@ -29,12 +32,20 @@
         <xacro:if value="${sim_gazebo}">
           <plugin>gz_ros2_control/GazeboSimSystem</plugin>
         </xacro:if>
+        <xacro:if value="${sim_isaac}">
+          <plugin>joint_state_topic_hardware_interface/JointStateTopicSystem</plugin>
+          <param name="joint_commands_topic">${isaac_joint_commands}</param>
+          <param name="joint_states_topic">${isaac_joint_states}</param>
+          <!-- Always publish the commands. The default threshold compares the position commands to
+               the joint positions, which drops commands when the joints are velocity-controlled. -->
+          <param name="trigger_joint_command_threshold">-1.0</param>
+        </xacro:if>
         <xacro:if value="${use_fake_hardware}">
           <plugin>mock_components/GenericSystem</plugin>
           <param name="mock_sensor_commands">${mock_sensor_commands}</param>
           <param name="calculate_dynamics">true</param>
         </xacro:if>
-        <xacro:unless value="${use_fake_hardware or sim_gazebo}">
+        <xacro:unless value="${use_fake_hardware or sim_gazebo or sim_isaac}">
           <xacro:unless value="${low_level_mode}">
             <plugin>kortex3_driver/Kortex3HardwareInterface</plugin>
             <param name="robot_ip">${robot_ip}</param>
@@ -244,7 +255,7 @@
       </xacro:if>
 
       <!-- If using the real robot, we need to define gripper joints for the hardware interface -->
-      <xacro:unless value="${use_fake_hardware or sim_gazebo}">
+      <xacro:unless value="${use_fake_hardware or sim_gazebo or sim_isaac}">
         <xacro:unless value="${not gripper}">
           <xacro:if value="${use_internal_bus_gripper_comm}">
 
