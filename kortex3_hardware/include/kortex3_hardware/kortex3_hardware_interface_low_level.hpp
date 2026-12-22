@@ -150,6 +150,7 @@ private:
 
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr clear_faults_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr activate_robot_service_;
+  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr deactivate_robot_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr exit_recovery_state_service_;
 
   void handle_clear_faults(
@@ -157,6 +158,10 @@ private:
     std::shared_ptr<std_srvs::srv::Trigger::Response> response);
 
   void handle_activate_robot(
+    const std::shared_ptr<std_srvs::srv::Trigger::Request> request,
+    std::shared_ptr<std_srvs::srv::Trigger::Response> response);
+
+  void handle_deactivate_robot(
     const std::shared_ptr<std_srvs::srv::Trigger::Request> request,
     std::shared_ptr<std_srvs::srv::Trigger::Response> response);
 

@@ -288,6 +288,11 @@ hardware_interface::CallbackReturn Kortex3HardwareInterfaceLowLevel::on_init(con
     std::bind(&Kortex3HardwareInterfaceLowLevel::handle_activate_robot,
               this, std::placeholders::_1, std::placeholders::_2));
 
+  deactivate_robot_service_ = node_->create_service<std_srvs::srv::Trigger>(
+    "kortex3_hardware/deactivate_robot",
+    std::bind(&Kortex3HardwareInterfaceLowLevel::handle_deactivate_robot,
+              this, std::placeholders::_1, std::placeholders::_2));
+
   exit_recovery_state_service_ = node_->create_service<std_srvs::srv::Trigger>(
     "kortex3_hardware/exit_recovery_state",
     std::bind(&Kortex3HardwareInterfaceLowLevel::handle_exit_recovery_state,
@@ -297,7 +302,7 @@ hardware_interface::CallbackReturn Kortex3HardwareInterfaceLowLevel::on_init(con
     "kortex3_hardware/feedback", 10);
 
   wall_timer_ = node_->create_wall_timer(
-    std::chrono::milliseconds(1000),
+    std::chrono::milliseconds(100),
     std::bind(&Kortex3HardwareInterfaceLowLevel::publishBaseFeedback, this));
 
   list_controllers_client_ = node_->create_client<controller_manager_msgs::srv::ListControllers>(
@@ -1494,6 +1499,46 @@ void Kortex3HardwareInterfaceLowLevel::handle_activate_robot(
     response->success = false;
     response->message = "Kortex API error: " + std::string(ex.what());
     RCLCPP_ERROR(LOGGER, "Failed to activate robot: %s", ex.what());
+  }
+}
+
+void Kortex3HardwareInterfaceLowLevel::handle_deactivate_robot(
+  const std::shared_ptr<std_srvs::srv::Trigger::Request> /*request*/,
+  std::shared_ptr<std_srvs::srv::Trigger::Response> response)
+{
+  RCLCPP_INFO(LOGGER, "Received DeactivateRobot request.");
+  try
+  {
+    // Only an operational arm can be powered off
+    const auto arm_state = base_mqtt_->GetArmState().active_state();
+    if (arm_state != k_api::Common::ArmState::ARMSTATE_ARM_OPERATIONAL)
+    {
+      response->success = false;
+      response->message = "Can only power off the robot when operational. Current state: " +
+        k_api::Common::ArmState_Name(arm_state);
+      return;
+    }
+
+    base_mqtt_->DeactivateRobot();
+
+    const auto timeout = std::chrono::seconds(20);
+    const auto start_time = std::chrono::steady_clock::now();
+    auto current_state = base_mqtt_->GetArmState().active_state();
+    while (current_state != k_api::Common::ArmState::ARMSTATE_IDLE &&
+           std::chrono::steady_clock::now() - start_time < timeout)
+    {
+      std::this_thread::sleep_for(std::chrono::milliseconds(500));
+      current_state = base_mqtt_->GetArmState().active_state();
+    }
+
+    response->success = current_state == k_api::Common::ArmState::ARMSTATE_IDLE;
+    response->message = response->success ? "Robot powered off." :
+      "Robot did not reach IDLE. Current state: " + k_api::Common::ArmState_Name(current_state);
+  }
+  catch (const k_api::KDetailedException &ex) {
+    response->success = false;
+    response->message = "Kortex API error: " + std::string(ex.what());
+    RCLCPP_ERROR(LOGGER, "Failed to power off robot: %s", ex.what());
   }
 }
 

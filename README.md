@@ -462,7 +462,18 @@ This launch file accept the same parameters as the default one:
 > [!IMPORTANT]
 > The low-level driver operates in **Hold-to-Run** mode by default. The arm will only execute motion commands while the **Enabling Device** (the 3-position enabling switch) is held in the intermediate (enabled) position. Releasing or fully pressing the enabling device will stop the arm immediately.
 
-The low-level driver publishes the arm state, operating mode and enabling device state once per second on `/kortex3_hardware/feedback` (`kortex3_hardware/msg/BaseFeedback`).
+The low-level driver publishes the arm state, operating mode and enabling device state 10 times per second on `/kortex3_hardware/feedback` (`kortex3_hardware/msg/BaseFeedback`).
+
+To operate the arm from RViz, add `use_rviz:=true`:
+
+```bash
+ros2 launch link6_bringup link6_low_level.launch.py use_rviz:=true
+```
+
+This opens RViz with the arm model and the **Link6 Control** panel. The panel shows the arm status and the running controller, powers the arm on and off, clears faults, switches controllers, moves the arm and operates the gripper. Arm motion is "hold to move" and still requires the enabling device.
+
+> [!WARNING]
+> The panel is not a safety device. If RViz or the network freezes while you jog with the velocity or twist controller, the arm keeps moving. Release the enabling device to stop it.
 
 ### 2.2 Controllers & Commands
 

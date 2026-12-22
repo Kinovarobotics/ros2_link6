@@ -16,7 +16,7 @@ These instructions apply only to the low-level driver.
 ros2 topic echo /kortex3_hardware/feedback
 ```
 
-The topic is published once per second:
+The topic is published 10 times per second:
 
 | Field | Meaning |
 | :-- | :-- |
@@ -26,11 +26,12 @@ The topic is published once per second:
 
 ## Services
 
-All three use the type `std_srvs/srv/Trigger`.
+All of them use the type `std_srvs/srv/Trigger`.
 
 | Service | Use it when the arm is in | What it does |
 | :-- | :-- | :-- |
 | `/kortex3_hardware/activate_robot` | `IDLE` | Powers on the arm and waits up to 60 s for `ARM_OPERATIONAL` |
+| `/kortex3_hardware/deactivate_robot` | `ARM_OPERATIONAL` | Powers off the arm and waits up to 20 s for `IDLE`. Deactivate the motion controllers first. |
 | `/kortex3_hardware/clear_faults` | `IN_FAULT`, `IN_FAULT_POWERED_OFF` | Clears the faults |
 | `/kortex3_hardware/exit_recovery_state` | `RECOVERY` | Leaves recovery and waits up to 10 s for `ARM_OPERATIONAL` |
 

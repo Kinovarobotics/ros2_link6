@@ -20,6 +20,7 @@ from launch.actions import (
     DeclareLaunchArgument,
     OpaqueFunction,
 )
+from launch.conditions import IfCondition
 from launch.substitutions import (
     Command,
     FindExecutable,
@@ -189,6 +190,20 @@ def launch_setup(context, *args, **kwargs):
         ]
     )
 
+    rviz_node = Node(
+        package="rviz2",
+        executable="rviz2",
+        name="rviz2",
+        arguments=[
+            "-d",
+            PathJoinSubstitution(
+                [FindPackageShare("link6_rviz_plugins"), "rviz", "link6_low_level.rviz"]
+            ),
+        ],
+        output="screen",
+        condition=IfCondition(LaunchConfiguration("use_rviz")),
+    )
+
     nodes_to_start = [
         robot_state_publisher_node,
         static_transform_publisher,
@@ -198,6 +213,7 @@ def launch_setup(context, *args, **kwargs):
         joint_trajectory_controller_spawner,
         joint_velocity_controller_spawner,
         twist_controller_spawner,
+        rviz_node,
     ]
     if gripper.perform(context) != "":
         nodes_to_start.append(robotiq_gripper_controller_spawner)
@@ -273,6 +289,14 @@ def generate_launch_description():
             default_value="normal",
             description="Safety system mode used when the low-level position controller is active.",
             choices=["reduced", "normal"],
+        )
+    )
+    declared_arguments.append(
+        DeclareLaunchArgument(
+            "use_rviz",
+            default_value="false",
+            description="Start RViz with the Link6 control panel.",
+            choices=["true", "false"],
         )
     )
     return LaunchDescription(declared_arguments+[OpaqueFunction(function=launch_setup)])

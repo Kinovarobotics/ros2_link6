@@ -14,6 +14,7 @@ stateDiagram-v2
 
     [*] --> IDLE : arm boots
     IDLE --> OPERATIONAL : power on
+    OPERATIONAL --> IDLE : power off
     OPERATIONAL --> FAULT : fault
     OPERATIONAL --> FAULT_OFF : fault with power off
     FAULT --> OPERATIONAL : clear faults
@@ -39,6 +40,7 @@ The diagram shows the usual paths, not every state the arm can report.
 | From | To | What causes it |
 | :-- | :-- | :-- |
 | `IDLE` | `ARM_OPERATIONAL` | Powering on the arm |
+| `ARM_OPERATIONAL` | `IDLE` | Powering off the arm |
 | `ARM_OPERATIONAL` | `IN_FAULT` | A fault, such as an emergency stop or a self-collision |
 | `ARM_OPERATIONAL` | `IN_FAULT_POWERED_OFF` | A fault that also powers off the arm |
 | `IN_FAULT` | `ARM_OPERATIONAL` | Clearing the faults, when no recovery is needed |

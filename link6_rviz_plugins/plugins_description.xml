@@ -1,0 +1,7 @@
+<library path="link6_rviz_plugins">
+  <class name="link6_rviz_plugins/Link6ControlPanel"
+         type="link6_rviz_plugins::Link6ControlPanel"
+         base_class_type="rviz_common::Panel">
+    <description>Operate a Link6 arm running the low-level driver.</description>
+  </class>
+</library>
